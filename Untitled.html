@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Password Lab for Kids!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Use a fun, playful font and configure Tailwind colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Comic Sans MS"', 'Chalkboard SE', 'sans-serif'], // Fallback to ensure playful font
+                    },
+                    colors: {
+                        'magic-blue': '#80bfff', // Lighter, playful blue
+                        'magic-purple': '#b380ff', // Playful purple
+                        'magic-pink': '#ff80bf',   // Playful pink
+                        'magic-green': '#80ff80',  // Playful green
+                        'magic-yellow': '#ffff80', // Playful yellow
+                        'dark-night': '#2c3e50',   // Darker blue for dark mode bg
+                        'dark-star': '#ecf0f1',    // Light text in dark mode
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Define custom styles for the strength meter */
+        .strength-bar {
+            height: 8px; /* Slightly thicker bar */
+            border-radius: 9999px;
+            transition: width 0.3s ease-in-out, background-color 0.3s ease-in-out;
+            margin-top: 4px;
+        }
+        .text-shadow-playful {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* More pronounced shadow */
+        }
+        /* Ensure clicks pass through icons to the parent button */
+        #theme-toggle > svg {
+            pointer-events: none;
+        }
+
+        /* Custom track and thumb styles for range inputs */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, #80bfff, #b380ff); /* Colorful track */
+            border-radius: 10px;
+            height: 10px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px; /* Larger thumb */
+            height: 24px;
+            border-radius: 50%;
+            background: #ff80bf; /* Pink thumb */
+            cursor: grab;
+            margin-top: -7px; /* Adjust to center thumb vertically */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        /* Dark mode for range inputs */
+        .dark input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, #4a69bd, #6a4a9d); /* Darker gradient */
+        }
+        .dark input[type="range"]::-webkit-slider-thumb {
+            background: #e67e22; /* Orange thumb for contrast */
+        }
+    </style>
+</head>
+<body class="bg-magic-blue dark:bg-dark-night text-gray-900 dark:text-dark-star transition-colors duration-500 min-h-screen font-sans flex items-center justify-center p-4">
+
+    <!-- Main Application Container --><div id="app" class="w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border-4 border-magic-pink dark:border-magic-blue transform rotate-3 scale-95 md:rotate-0 md:scale-100 transition-all duration-500">
+        
+        <!-- Header and Dark Mode Toggle --><header class="flex justify-between items-center mb-8 pb-4 border-b-2 border-magic-purple dark:border-magic-blue">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-magic-purple dark:text-magic-pink text-shadow-playful flex items-center gap-2">
+                ✨ Magical Password Lab! 🧙‍♀️
+            </h1>
+            <button id="theme-toggle" class="p-3 rounded-full bg-magic-green dark:bg-gray-700 hover:scale-110 active:scale-95 transition-all duration-300 shadow-xl" aria-label="Toggle night mode">
+                <!-- Icons will be set dynamically --><svg id="sun-icon" class="w-7 h-7 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="moon-icon" class="w-7 h-7 text-dark-star" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
+        </header>
+
+        <!-- Configuration Panel --><div class="bg-magic-yellow/30 dark:bg-gray-700 p-6 rounded-2xl shadow-inner mb-8 border border-magic-green dark:border-magic-blue">
+            <h2 class="text-2xl font-bold mb-5 border-b pb-3 border-magic-purple dark:border-magic-pink flex items-center gap-2">
+                ⚙️ Magic Settings
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Length and Count Sliders --><div>
+                    <label for="length" class="block text-lg font-medium mb-3 flex items-center gap-1">
+                        📏 Secret Code Length: <span id="length-value" class="font-extrabold text-magic-purple dark:text-magic-pink text-xl">16</span>
+                    </label>
+                    <input type="range" id="length" min="8" max="32" value="16" class="w-full h-3 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label for="count" class="block text-lg font-medium mb-3 flex items-center gap-1">
+                        🔢 How many codes? <span id="count-value" class="font-extrabold text-magic-purple dark:text-magic-pink text-xl">5</span>
+                    </label>
+                    <input type="range" id="count" min="1" max="20" value="5" class="w-full h-3 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Character Checkboxes --><div class="mt-6">
+                <p class="block text-lg font-medium mb-4 flex items-center gap-1">
+                    ✨ What magical ingredients?
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-magic-pink/20 transition-colors">
+                        <input type="checkbox" id="lowercase" checked class="w-5 h-5 rounded-md text-magic-purple focus:ring-magic-purple dark:bg-gray-600 border-gray-300 dark:border-gray-500">
+                        <span class="text-base">Lowercase (abc) 🔡</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-magic-pink/20 transition-colors">
+                        <input type="checkbox" id="uppercase" checked class="w-5 h-5 rounded-md text-magic-purple focus:ring-magic-purple dark:bg-gray-600 border-gray-300 dark:border-gray-500">
+                        <span class="text-base">Uppercase (ABC) 🔠</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-magic-pink/20 transition-colors">
+                        <input type="checkbox" id="numbers" checked class="w-5 h-5 rounded-md text-magic-purple focus:ring-magic-purple dark:bg-gray-600 border-gray-300 dark:border-gray-500">
+                        <span class="text-base">Numbers (123) 🔢</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-magic-pink/20 transition-colors">
+                        <input type="checkbox" id="symbols" class="w-5 h-5 rounded-md text-magic-purple focus:ring-magic-purple dark:bg-gray-600 border-gray-300 dark:border-gray-500">
+                        <span class="text-base">Symbols (!@#) ⁉️</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Generation Button --><div class="mt-10 text-center">
+                <button id="generate-button" class="w-full sm:w-auto px-10 py-4 bg-magic-purple text-white text-xl font-bold rounded-full shadow-2xl hover:bg-magic-pink focus:outline-none focus:ring-4 focus:ring-magic-purple focus:ring-opacity-70 transition duration-300 transform hover:scale-105 active:scale-98 flex items-center justify-center gap-3 mx-auto">
+                    🪄 Create Magic Codes! 🌟
+                </button>
+            </div>
+        </div>
+
+        <!-- Generated Passwords & Copy Section --><div class="bg-magic-green/30 dark:bg-gray-700 p-6 rounded-2xl shadow-inner border border-magic-blue dark:border-magic-pink">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 pb-3 border-b-2 border-magic-pink dark:border-magic-purple">
+                <h2 class="text-2xl font-bold flex items-center gap-2 mb-4 sm:mb-0">
+                    📜 Your Secret Scrolls
+                </h2>
+                <button id="copy-all-button" class="px-5 py-2 text-lg bg-magic-blue text-white font-medium rounded-full shadow-lg hover:bg-magic-purple disabled:opacity-50 transition duration-200 flex items-center gap-2" disabled>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v4a1 1 0 001 1h4a1 1 0 001-1V7m0 11H8m4 2a2 2 0 002-2v-4a2 2 0 00-2-2h-4a2 2 0 00-2 2v4a2 2 0 002 2h4z"></path></svg>
+                    Copy All Scrolls! 🗝️
+                </button>
+            </div>
+
+            <!-- Message box for copy confirmation / errors --><div id="message-box" class="hidden p-3 mb-4 rounded-lg text-sm font-medium" role="alert"></div>
+
+            <div id="password-list" class="space-y-4">
+                <p class="text-gray-600 dark:text-gray-300 text-center py-4 text-lg">
+                    Click 🪄 "Create Magic Codes!" 🌟 to start your adventure!
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Core Application Logic ---
+
+        const ELEMENTS = {
+            lengthSlider: document.getElementById('length'),
+            lengthValue: document.getElementById('length-value'),
+            countSlider: document.getElementById('count'),
+            countValue: document.getElementById('count-value'),
+            checkboxes: {
+                lowercase: document.getElementById('lowercase'),
+                uppercase: document.getElementById('uppercase'),
+                numbers: document.getElementById('numbers'),
+                symbols: document.getElementById('symbols'),
+            },
+            generateButton: document.getElementById('generate-button'),
+            copyAllButton: document.getElementById('copy-all-button'),
+            passwordList: document.getElementById('password-list'),
+            themeToggle: document.getElementById('theme-toggle'),
+            sunIcon: document.getElementById('sun-icon'),
+            moonIcon: document.getElementById('moon-icon'),
+            messageBox: document.getElementById('message-box'),
+        };
+
+        const CHAR_SETS = {
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+~`|}{[]:;?><,./-=',
+        };
+
+        let generatedPasswords = []; // Store passwords for the Copy All function
+
+        // --- Utility Functions ---
+
+        /**
+         * Calculates the strength of a password (0-5 scale).
+         * @param {string} password
+         * @returns {{score: number, label: string, color: string}}
+         */
+        function checkPasswordStrength(password) {
+            let score = 0;
+            const length = password.length;
+
+            // 1. Length Bonus
+            if (length >= 8) score++;
+            if (length >= 12) score++;
+            if (length >= 16) score++;
+
+            // 2. Character Variety Bonus
+            let hasLower = /[a-z]/.test(password);
+            let hasUpper = /[A-Z]/.test(password);
+            let hasNumber = /[0-9]/.test(password);
+            let hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+            let varietyCount = [hasLower, hasUpper, hasNumber, hasSymbol].filter(Boolean).length;
+            score += varietyCount;
+
+            // Normalize score and assign label/color
+            let finalScore = Math.min(score, 8); // Max effective score is 8 (for internal use)
+
+            if (finalScore < 3) return { score: finalScore, label: 'Very Weak 😟', color: 'bg-red-400', width: '25%' };
+            if (finalScore < 5) return { score: finalScore, label: 'Weak 😬', color: 'bg-orange-400', width: '45%' };
+            if (finalScore < 7) return { score: finalScore, label: 'Good 👍', color: 'bg-magic-yellow', width: '70%' };
+            return { score: finalScore, label: 'Excellent! 🌟', color: 'bg-magic-green', width: '100%' };
+        }
+
+        /**
+         * Generates a single password.
+         * @param {number} length
+         * @param {Object<string, boolean>} criteria
+         * @returns {string}
+         */
+        function generatePassword(length, criteria) {
+            let allowedChars = '';
+            let guaranteedChars = [];
+            let password = '';
+
+            for (const key in CHAR_SETS) {
+                if (criteria[key]) {
+                    allowedChars += CHAR_SETS[key];
+                    // Ensure at least one of each selected type is present
+                    guaranteedChars.push(CHAR_SETS[key][Math.floor(Math.random() * CHAR_SETS[key].length)]);
+                }
+            }
+
+            if (!allowedChars) {
+                showMessage("Oops! Please pick at least one type of magic ingredient! 🧐", 'bg-red-500');
+                return '';
+            }
+
+            // Fill the rest of the password length randomly
+            const remainingLength = length - guaranteedChars.length;
+            for (let i = 0; i < remainingLength; i++) {
+                password += allowedChars[Math.floor(Math.random() * allowedChars.length)];
+            }
+
+            // Combine guaranteed and random parts, then shuffle
+            password = guaranteedChars.join('') + password;
+            password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+            return password.slice(0, length); // Ensure exact length
+        }
+
+        /**
+         * Displays a temporary message to the user.
+         * @param {string} text
+         * @param {string} className
+         */
+        function showMessage(text, className) {
+            clearTimeout(window.messageTimeout);
+            ELEMENTS.messageBox.textContent = text;
+            ELEMENTS.messageBox.className = `p-3 mb-4 rounded-lg text-sm font-medium text-white ${className} transition-all duration-300`;
+            ELEMENTS.messageBox.classList.remove('hidden');
+
+            window.messageTimeout = setTimeout(() => {
+                ELEMENTS.messageBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        /**
+         * Renders the list of passwords to the UI.
+         */
+        function renderPasswords() {
+            ELEMENTS.passwordList.innerHTML = '';
+            if (generatedPasswords.length === 0) {
+                ELEMENTS.passwordList.innerHTML = `
+                    <p class="text-gray-600 dark:text-gray-300 text-center py-4 text-lg">
+                        Click 🪄 "Create Magic Codes!" 🌟 to start your adventure!
+                    </p>
+                `;
+                ELEMENTS.copyAllButton.disabled = true;
+                return;
+            }
+
+            ELEMENTS.copyAllButton.disabled = false;
+
+            generatedPasswords.forEach(password => {
+                const strength = checkPasswordStrength(password);
+                const passwordItem = document.createElement('div');
+                passwordItem.className = 'flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-magic-pink/20 dark:bg-gray-700 hover:ring-4 hover:ring-magic-purple transition duration-200 shadow-lg';
+
+                // Password Display
+                const passwordDisplay = document.createElement('span');
+                passwordDisplay.textContent = password;
+                passwordDisplay.className = 'font-mono text-xl break-all mb-3 sm:mb-0 sm:mr-4 text-magic-purple dark:text-magic-pink font-semibold';
+
+                // Strength Meter and Label
+                const strengthContainer = document.createElement('div');
+                strengthContainer.className = 'flex flex-col w-full sm:w-1/3 md:w-1/4';
+                strengthContainer.innerHTML = `
+                    <div class="text-xs font-bold ${strength.color.replace('bg', 'text')} mb-1">${strength.label}</div>
+                    <div class="w-full bg-gray-300 dark:bg-gray-600 rounded-full">
+                        <div class="strength-bar ${strength.color}" style="width: ${strength.width}"></div>
+                    </div>
+                `;
+
+                // Copy Button for single password
+                const copyButton = document.createElement('button');
+                copyButton.className = 'mt-3 sm:mt-0 px-4 py-2 text-base bg-magic-blue text-white rounded-full hover:bg-magic-purple transition duration-200 self-start sm:self-center font-semibold flex items-center gap-1';
+                copyButton.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v4a1 1 0 001 1h4a1 1 0 001-1V7m0 11H8m4 2a2 2 0 002-2v-4a2 2 0 00-2-2h-4a2 2 0 00-2 2v4a2 2 0 002 2h4z"></path></svg> Copy This! 📝';
+                copyButton.onclick = () => copyText(password, copyButton);
+
+                passwordItem.appendChild(passwordDisplay);
+                passwordItem.appendChild(strengthContainer);
+                passwordItem.appendChild(copyButton);
+
+                ELEMENTS.passwordList.appendChild(passwordItem);
+            });
+        }
+
+        /**
+         * Copies text to the clipboard.
+         * @param {string} text
+         * @param {HTMLElement} [button=null] - Optional button element to update text on success.
+         */
+        function copyText(text, button = null) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed'; // Prevents scrolling to the bottom
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    if (button) {
+                        button.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg> Copied! 🎉';
+                        setTimeout(() => button.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v4a1 1 0 001 1h4a1 1 0 001-1V7m0 11H8m4 2a2 2 0 002-2v-4a2 2 0 00-2-2h-4a2 2 0 00-2 2v4a2 2 0 002 2h4z"></path></svg> Copy This! 📝', 1500);
+                    } else {
+                        showMessage('All your magic scrolls are copied! ✨', 'bg-magic-green');
+                    }
+                } else {
+                    showMessage('Uh oh! Could not copy. Try a magic spell again! 🧙‍♀️', 'bg-red-500');
+                }
+            } catch (err) {
+                showMessage('Hmm, something went wrong with the copy magic! Browser trouble? 🪄', 'bg-red-500');
+                console.error('Copy failed:', err);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // --- Event Handlers ---
+
+        function handleGenerate() {
+            const length = parseInt(ELEMENTS.lengthSlider.value);
+            const count = parseInt(ELEMENTS.countSlider.value);
+            const criteria = {
+                lowercase: ELEMENTS.checkboxes.lowercase.checked,
+                uppercase: ELEMENTS.checkboxes.uppercase.checked,
+                numbers: ELEMENTS.checkboxes.numbers.checked,
+                symbols: ELEMENTS.checkboxes.symbols.checked,
+            };
+
+            if (!Object.values(criteria).some(val => val)) {
+                showMessage('Oops! Please pick at least one type of magic ingredient! 🧐', 'bg-orange-500');
+                return;
+            }
+
+            generatedPasswords = [];
+            for (let i = 0; i < count; i++) {
+                const newPassword = generatePassword(length, criteria);
+                if (newPassword) generatedPasswords.push(newPassword);
+            }
+
+            renderPasswords();
+        }
+
+        function handleCopyAll() {
+            if (generatedPasswords.length === 0) return;
+            const allText = generatedPasswords.join('\n');
+            copyText(allText);
+        }
+
+        function handleThemeToggle() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcons(isDark);
+        }
+
+        function updateThemeIcons(isDark) {
+            ELEMENTS.sunIcon.classList.toggle('hidden', isDark); // Hidden when dark
+            ELEMENTS.moonIcon.classList.toggle('hidden', !isDark); // Hidden when not dark
+        }
+
+        // --- Initialization ---
+
+        function init() {
+            // 1. Load Theme Preference
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            let initialDark = (savedTheme === 'dark' || (!savedTheme && prefersDark));
+
+            if (initialDark) {
+                document.documentElement.classList.add('dark');
+            }
+            // Ensure icons are set correctly on load based on the determined theme
+            updateThemeIcons(initialDark);
+
+            // 2. Set up Input Listeners (Sliders)
+            ELEMENTS.lengthSlider.addEventListener('input', () => {
+                ELEMENTS.lengthValue.textContent = ELEMENTS.lengthSlider.value;
+            });
+            ELEMENTS.countSlider.addEventListener('input', () => {
+                ELEMENTS.countValue.textContent = ELEMENTS.countSlider.value;
+            });
+
+            // 3. Set up Action Listeners
+            ELEMENTS.generateButton.addEventListener('click', handleGenerate);
+            ELEMENTS.copyAllButton.addEventListener('click', handleCopyAll);
+            ELEMENTS.themeToggle.addEventListener('click', handleThemeToggle);
+
+            // Initial render state
+            renderPasswords();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
